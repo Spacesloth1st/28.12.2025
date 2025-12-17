@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <title>Wir sind viel rumgekommen <3</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+  <style>
+    :root {
+      --bg: #faf7f5;
+      --text: #333;
+      --subtext: #666;
+      --card: #ffffff;
+    }
+
+    body.dark {
+      --bg: #121212;
+      --text: #f1f1f1;
+      --subtext: #bbbbbb;
+      --card: #1e1e1e;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      text-align: center;
+      transition: background 0.3s, color 0.3s;
+    }
+
+    header {
+      padding: 2rem 1rem 1rem;
+    }
+
+    header p {
+      color: var(--subtext);
+    }
+
+    #toggle {
+      margin-top: 1rem;
+      padding: 0.5rem 1rem;
+      border-radius: 20px;
+      border: none;
+      cursor: pointer;
+      background: var(--card);
+      color: var(--text);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    #map {
+      height: 70vh;
+      width: 100%;
+    }
+
+    footer {
+      padding: 1rem;
+      font-size: 0.9rem;
+      color: var(--subtext);
+    }
+
+    .popup {
+      background: var(--card);
+      color: var(--text);
+    }
+
+    .popup img {
+      width: 100%;
+      border-radius: 10px;
+      margin-top: 0.5rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Passwort-Schutz -->
+  <div id="lock" style="position:fixed; inset:0; background:var(--bg); display:flex; align-items:center; justify-content:center; z-index:9999;">
+    <div style="background:var(--card); padding:2rem; border-radius:16px; max-width:320px; width:90%; box-shadow:0 10px 30px rgba(0,0,0,0.2);">
+      <h2>🔒 Geschützt</h2>
+      <p>bisl Geheimnistuerei muss sein</p>
+      <input id="pw" type="password" placeholder="Passwort eingeben" style="width:100%; padding:0.6rem; border-radius:8px; border:1px solid #ccc; margin-bottom:1rem;" />
+      <button id="unlock" style="width:100%; padding:0.6rem; border-radius:20px; border:none; cursor:pointer; background:#e25555; color:white; font-size:1rem;">Öffnen</button>
+      <p id="error" style="color:#e25555; display:none; margin-top:0.5rem;">Falsches Passwort</p>
+    </div>
+  </div>
+
+  <header>
+    <h1>Kleine Zusammenfassung von den letzten 6 Monaten</h1>
+    <p>Jeder Punkt auf der Karte erzählt ein Stück unserer Geschichte.</p>
+    <button id="toggle">🌙 Dark Mode</button>
+  </header>
+
+  <div id="map"></div>
+
+  <footer>
+    Hoffe es gefällt dir <3
+  </footer>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <script>
+    // 🔑 PASSWORT (HIER ÄNDERN!)
+    const PASSWORT = "28.6.2025 ";
+
+    const lock = document.getElementById('lock');
+    const input = document.getElementById('pw');
+    const error = document.getElementById('error');
+    const btn = document.getElementById('unlock');
+
+    function check() {
+      if (input.value === PASSWORT) {
+        lock.style.display = 'none';
+      } else {
+        error.style.display = 'block';
+      }
+    }
+
+    btn.addEventListener('click', check);
+    input.addEventListener('keydown', e => {
+      if (e.key === 'Enter') check();
+    });
+
+
+    // Dark Mode Toggle
+    const toggle = document.getElementById('toggle');
+    toggle.addEventListener('click', () => {
+      document.body.classList.toggle('dark');
+      toggle.textContent = document.body.classList.contains('dark')
+        ? '☀️ Light Mode'
+        : '🌙 Dark Mode';
+    });
+
+    // Karte initialisieren
+    const map = L.map('map').setView([48.137154, 11.576124], 6);
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap-Mitwirkende'
+    }).addTo(map);
+
+    /*
+      📸 ECHTE FOTOS EINBINDEN
+      Lege einen Ordner "bilder" an und nutze z.B.:
+      img: "bilder/treffen.jpg"
+
+      Du kannst bis zu ~20 Orte problemlos hinzufügen.
+    */
+
+    const orte = [
+      {
+        name: "Bisl im Arsch",
+        coords: [48.544108752648086, 12.138523315730275],
+        text: "Love you even with a broken knee <3",
+        img: "bilder/bisl im Arsch.jpg"
+      },
+      {
+        name: "Blumen",
+        coords: [48.5602862033585, 12.184067511464125],
+        text: "Blumen gehören auch dazu.",
+        img: "bilder/Blume Isar.jpg"
+      },
+{
+        name: "Romantisches Mecces",
+        coords: [48.14115141529067, 11.548450739706492],
+        text: "Hab mich so verdammt auf dich gefreut an dem Tag 💕",
+        img: "bilder/Hackerbrücke.jpg"
+      },
+{
+        name: "Bisl Angst",
+        coords: [48.52116320735975, 12.139552663145478],
+        text: "Bisl Angst gehört für mich (leider) immernoch dazu (seufz)",
+        img: "bilder/Holli Feier.jpg"
+      },
+{
+        name: "16🎉",
+        coords: [48.55962128751516, 12.155641010122874],
+        text: "Endlich legal saufen 🎉",
+        img: "bilder/Blume Isar.jpg"
+      },
+{
+        name: "Ikea",
+        coords: [48.304101083224666, 11.63318306079243],
+        text: "Hilfe ich werde von nem Oktopus gefressen😢",
+        img: "bilder/Ikea.jpg"
+      },
+{
+        name: "Leben am Limit",
+        coords: [48.54792081179936, 12.182005395361223],
+        text: "Adrenalin gehört auch dazu. (btw an dem Tag dachte ich das erste mal auf romatische art an dich)",
+        img: "bilder/KLZ.jpg"
+      },
+{
+        name: "Rot Kreuz",
+        coords: [48.537050173472004, 12.134905202232662],
+        text: "Ich hatte noch nie so eine gute Betreung als Patient. Ich glaub ich muss mich öfter abstechen lassen 🤔",
+        img: "bilder/Mental support.jpg"
+      },
+{
+        name: "Climbing Stuff",
+        coords: [47.777379816248676, 13.357640979500232],
+        text: "Ich find wir sind das beste climbing couple ❤️.",
+        img: "bilder/PLombergstein.jpg"
+      },
+{
+        name: "Star Wars",
+        coords: [48.549974901533396, 12.09528224506958],
+        text: "Star Wars, making out und Wein is ne verdammt gute Kombi. I love you too!!!!!",
+        img: "bilder/StarWars.jpg"
+      },
+{
+        name: "Sleepy Valla",
+        coords: [48.118565062203466, 11.486667562964918],
+        text: "Ich find das Bild von uns beiden immernoch so verdammt cute (vor allem dich)",
+        img: "bilder/U-Bahn München.jpg"
+      },
+{
+        name: "Christmaaas",
+        coords: [48.5602862033585, 12.184067511464125],
+        text: "Endlich Winter; und Weihnachten; und die Zeit des Einkuschelns. (und ich konnte das ganze nicht ohne ein einziges Bild von Mikey machen).",
+        img: "bilder/Weihnaaachten.jpg"
+      },
+
+
+      // ➕ Weitere Orte hier ergänzen (bis ca. 20)
+    ];
+
+    orte.forEach(ort => {
+      L.marker(ort.coords)
+        .addTo(map)
+        .bindPopup(`
+          <div class="popup">
+            <h3>${ort.name}</h3>
+            <p>${ort.text}</p>
+            <img src="${ort.img}" />
+          </div>
+        `);
+    });
+  </script>
+
+</body>
+</html>
